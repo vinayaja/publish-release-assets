@@ -1,55 +1,49 @@
-# Upload assets to release as artifacts
+# Publish release assets
 
-Simple GitHub Action to Upload assets to release as artifacts  
+GitHub Action that uploads files to an existing GitHub release.
 
 ## Inputs
 
-- `gh-token` - Github Token or Pat Token (Required)
-- `release-tag` - Release Tag (Required)
-- `asset-names` - comma seperated value for asset names (Required)
-- `path` - Path to assets files, default is github workspace location
-- `overwrite` - Set this true if you want to overwrite existing asset
+- `gh-token` - GitHub token with release write permission (required).
+- `release-tag` - Existing release tag (required).
+- `asset-names` - Comma-separated asset file names (required).
+- `path` - Directory containing assets. Defaults to `GITHUB_WORKSPACE` or the current directory.
+- `overwrite` - Set to `true` to replace existing assets. Defaults to `false`.
+
+The action trims input values, ignores duplicate asset names, and uploads assets using the Octokit GitHub API.
 
 ## Example
 
-### To upload multiple assets to release
-
-```yml
-
+```yaml
 jobs:
-  build-and-deploy:
+  publish:
     runs-on: ubuntu-latest
-    
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v4
 
-    - uses: vinayaja/publish-release-assets@main
-      with:
-        gh-token: ${{ github.token }}
-        release-tag: 'v1.1.0'
-        asset-names: 'assetname1.zip,assetname.txt'
-        
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: vinayaja/publish-release-assets@v1
+        with:
+          gh-token: ${{ github.token }}
+          release-tag: "v1.1.0"
+          asset-names: "assetname1.zip,assetname.txt"
 ```
 
-### To upload existing assets to release from specific path
+## Upload from a custom path
 
-```yml
-
-jobs:
-  build-and-deploy:
-    runs-on: ubuntu-latest
-    
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-
-    - uses: vinayaja/publish-release-assets@main
-      with:
-        gh-token: ${{ github.token }}
-        release-tag: 'v1.1.0'
-        asset-names: 'assetname1.zip,assetname.txt'
-        overwrite: 'true'
-        path: ${{ github.workspace }}/assets
-        
+```yaml
+- uses: vinayaja/publish-release-assets@v1
+  with:
+    gh-token: ${{ github.token }}
+    release-tag: "v1.1.0"
+    asset-names: "assetname1.zip,assetname.txt"
+    overwrite: "true"
+    path: ${{ github.workspace }}/assets
 ```
+
+## Runtime
+
+The action runs on GitHub Actions' `node24` runtime.
